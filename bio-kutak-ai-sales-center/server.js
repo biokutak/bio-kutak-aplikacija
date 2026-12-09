@@ -896,11 +896,11 @@ async function classifyAndReply(conversation, message) {
   if (/bolest|simptom|terapij|lekov|lekove|trudn|dojen|dijabet|pritisak|holesterol|tumor|rak|alergij|interakcij|nuspojav|dete|beba|lečenje|lecenje|izleči|izleci/.test(lower)) {
     return { type: "auto", learningNeeded: true, text: "Mogu da objasnim opšte informacije i da proverim sastav proizvoda iz BIO KUTAK ponude, ali ne mogu da postavim dijagnozu niti da odredim terapiju. 🌿 Zabeležila sam pitanje da dopunimo bazu znanja. Napišite mi šta tačno želite da saznate — koji simptom ili stanje, koliko dugo traje i da li pitate za odraslu osobu ili dete. Ako su simptomi jaki, nagli ili se pogoršavaju, obratite se lekaru; kod otežanog disanja, bola u grudima, gubitka svesti ili otoka jezika/grla odmah pozovite hitnu pomoć." };
   }
-  const products = await searchProducts(pool, message, 5);
-  if (products.length) {
-    return { type: "auto", text: `Pronašao sam sledeće proizvode u BIO KUTAK katalogu:\n\n${formatProducts(products)}\n\nŽelite li da proverim još neki proizvod? Cene i dostupnost proverite i na stranici proizvoda.` };
-  }
-  return { type: "auto", learningNeeded: true, text: "Nisam pronašla dovoljno pouzdan podatak ili tačan artikal za ovo pitanje u katalogu, pa neću da nagađam. 🌿 Zabeležila sam pitanje kako bi BIO KUTAK mogao da dopuni moje znanje. Možete mi reći još neki detalj, a ja ću pokušati da pronađem odgovarajući artikal." };
+  // Do not run a product search for an arbitrary question. Product recommendations
+  // are allowed only in the explicit product-request route above, where the customer
+  // has clearly asked to find or buy an item. This prevents unrelated products from
+  // appearing as answers to greetings, general questions, or unsupported topics.
+  return { type: "auto", learningNeeded: true, text: "Nisam pronašla dovoljno pouzdan odgovor u BIO KUTAK bazi znanja, pa neću da nagađam niti da nudim nepovezan proizvod. 🌿 Zabeležila sam pitanje kako bi BIO KUTAK tim mogao da dopuni moje znanje. Ako tražite konkretan artikal, napišite njegov naziv ili namenu." };
 }
 
 async function handleIncoming({ channel, externalUserId, customerName, message, sessionToken }) {
